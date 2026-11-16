@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        # 3.12 is my PC venv, 3.13 is what Kali rolling ships on the Pi.
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements-dev.txt
+      - run: pip install -e . --no-deps
+      - run: ruff check .
+      - run: python -m pytest -v
+
+  data:
+    # Rebuilds every item set from the pinned Hugging Face revisions and compares the
+    # hashes with results/data_manifest.json. If this passes on Linux and on my Windows
+    # PC, the PC and the Pi evaluate exactly the same questions.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/prepare_data.py --check
+
+  shell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck bench/*.sh

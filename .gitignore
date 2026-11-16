@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Evaluation data is downloaded and rebuilt, never committed (see src/below2bits/data.py).
+# Only results/data_manifest.json (hashes and item ids) is versioned.
+data/
+
+# Model weights never go into git: large, and some licences forbid redistribution.
+models/
+*.gguf
+*.safetensors
+*.imatrix
+
+# llama.cpp checkout and build live outside the repo
+llama.cpp/
+build/
