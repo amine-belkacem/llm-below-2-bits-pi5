@@ -1,0 +1,32 @@
+[
+  {
+    "build_commit": "handmade",
+    "build_number": 0,
+    "model_filename": "models/example-q4_0.gguf",
+    "model_type": "example 3B Q4_0",
+    "model_size": 1900000000,
+    "model_n_params": 3200000000,
+    "n_threads": 4,
+    "n_prompt": 512,
+    "n_gen": 0,
+    "n_depth": 0,
+    "avg_ts": 30.0,
+    "stddev_ts": 1.0,
+    "samples_ts": [29.0, 30.0, 31.0]
+  },
+  {
+    "build_commit": "handmade",
+    "build_number": 0,
+    "model_filename": "models/example-q4_0.gguf",
+    "model_type": "example 3B Q4_0",
+    "model_size": 1900000000,
+    "model_n_params": 3200000000,
+    "n_threads": 4,
+    "n_prompt": 0,
+    "n_gen": 128,
+    "n_depth": 4096,
+    "avg_ts": 6.0,
+    "stddev_ts": 0.5,
+    "samples_ts": [5.5, 6.0, 6.5]
+  }
+]
