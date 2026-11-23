@@ -85,6 +85,13 @@ def test_extract_final_number(text, expected):
     check(extract_final_number(text), expected, f"reponse finale de {text!r}")
 
 
+def test_boxed_answer_wins():
+    # real Qwen3-0.6B output (smoke run, dev item): boxed value, then a stray "####" line
+    text = "200 + 60 = 260\n$$\n\n### Final Answer:\n$$\n\\boxed{260}\n$$\n\n#### Step 2"
+    check(extract_final_number(text), "260", "valeur encadree prioritaire")
+    check(extract_final_number("\\boxed{1,200 \\text{ feet}}"), "1200", "boxed avec unite")
+
+
 def test_extract_first_number():
     check(extract_first_number(" 1,075\nExplanation: 25 + 1050"), "1075", "premier nombre")
     check(extract_first_number("none"), None, "pas de nombre")

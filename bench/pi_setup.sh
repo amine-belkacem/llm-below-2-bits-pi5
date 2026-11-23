@@ -27,10 +27,14 @@ git -C "$LLAMA_DIR" checkout --quiet "$TAG"
 
 # GGML_NATIVE compiles for the Cortex-A76 it runs on (NEON + dot product). Curl is off:
 # models are downloaded explicitly, never by the binaries.
+# LLAMA_BUILD_NUMBER is given explicitly (b12387 -> 12387): the server build fetches web UI
+# assets for that version number, and a clone without full history reports "b1", whose
+# assets do not exist. This is what broke my first build on the PC.
 cmake -S "$LLAMA_DIR" -B "$LLAMA_DIR/build" \
       -DCMAKE_BUILD_TYPE=Release \
       -DGGML_NATIVE=ON \
-      -DLLAMA_CURL=OFF
+      -DLLAMA_CURL=OFF \
+      -DLLAMA_BUILD_NUMBER="${TAG#b}"
 cmake --build "$LLAMA_DIR/build" -j4 --target \
       llama-server llama-bench llama-perplexity llama-quantize llama-imatrix
 

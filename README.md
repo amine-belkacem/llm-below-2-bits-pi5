@@ -7,7 +7,7 @@ apart, and how they fall apart is poorly understood. I want to know **which capa
 go first**: arithmetic, reasoning, knowledge, or French, and whether the speed gained on a
 Raspberry Pi 5 is worth what is lost.
 
-**Status: J0, method and tooling. No model has been evaluated yet, so there are no results
+**Status: J1 in progress. Harness validated on the PC; first Pi campaign pending. No results
 here yet.** The full method is fixed in [docs/SPEC.md](docs/SPEC.md) before the first run.
 
 ## Plan in one paragraph
@@ -21,7 +21,7 @@ Comparisons are paired on items (McNemar with Holm correction, paired bootstrap)
 capability is called "broken" only when the upper bound of its retention interval drops
 below 90 %.
 
-## What is in the repo at J0
+## What is in the repo
 
 | Path | What it does |
 |---|---|
@@ -34,6 +34,10 @@ below 90 %.
 | `scripts/prepare_data.py` | rebuilds all item sets; `--check` compares with the committed manifest |
 | `results/data_manifest.json` | hashes and item ids of every set (the data itself is not committed) |
 | `bench/pi_setup.sh` | builds the pinned llama.cpp and the Python venv on the Pi |
+| `src/below2bits/harness.py` | drives llama-server: chat template, pre-filled reply, top-k log-probs, resumable JSONL |
+| `bench/quantize_model.sh` | HF weights -> BF16 -> Q8_0 -> imatrix -> every level, plus one manifest per file |
+| `bench/bench_model.sh` | llama-bench speed (5 runs) and peak RSS, with board state logged |
+| `bench/run_j1.sh` | the whole J1 campaign on the Pi, resumable |
 
 ```bash
 pip install -r requirements-dev.txt

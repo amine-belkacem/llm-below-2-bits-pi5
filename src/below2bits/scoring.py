@@ -58,10 +58,16 @@ def _normalize_number(raw: str) -> str:
 def extract_final_number(text: str) -> str | None:
     """Final numeric answer of a generated solution.
 
-    GSM8K-style "#### 42" wins if present, then "answer is 42", then the last number in
-    the text. Thousands separators are removed and "42.0" becomes "42" so that formatting
+    The last LaTeX "\\boxed{42}" wins if present (Qwen3's habit, even when asked for
+    "####"), then GSM8K-style "#### 42", then "answer is 42", then the last number in the
+    text. Thousands separators are removed and "42.0" becomes "42" so that formatting
     never decides correctness.
     """
+    boxed = re.findall(r"\\boxed\{([^{}]*)\}", text)
+    for content in reversed(boxed):
+        numbers = _NUMBER.findall(content)
+        if numbers:
+            return _normalize_number(numbers[-1])
     marker = text.rfind("####")
     if marker != -1:
         numbers = _NUMBER.findall(text[marker:])

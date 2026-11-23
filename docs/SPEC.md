@@ -212,3 +212,30 @@ writing any evaluation code:
 - **MMMLU-FR alignment checked**: same subject and same answer letter on all 14 042 rows.
 - **Python 3.12 and 3.13** in CI (Kali rolling ships 3.13), instead of 3.11 and 3.12.
 - **8 levels instead of 7** (Q1_0 added): 32 Qwen3 configurations.
+
+## Changes during J1 (2026-11-23), all decided before any low-bit run
+
+- **Prompt format, fixed on dev items with the Q8_0 reference only.** Left free, Qwen3's
+  first answer token is "Answer" or "The", so scoring position 1 would measure phrasing
+  habits. The reply is now pre-filled with "Answer:" (French: "Réponse :") after the
+  official chat template, and the next token is the letter. Three variants were compared
+  on 50 dev items per set with Qwen3-0.6B Q8_0 (chat + "Answer:", chat + "Answer: **",
+  raw text without template): 25/23/23 right on MMLU-EN, 31/31/26 on ARC, 18/17/20 on
+  MMLU-FR, never a missing letter. The differences are within noise, so I kept the most
+  standard one, the first.
+- **Arithmetic reply pre-filled with the operation** ("23 + 69 ="). Left free, the model
+  restated the operation and the first number extracted was an operand: 0/10 on easy
+  additions in the smoke run, a scoring bug and not a model failure. After the fix: 20/20.
+  GSM8K extraction now gives priority to `\boxed{…}`, which Qwen3 uses even when asked
+  for "####".
+- **Calibration text for the importance matrices:** 160 English + 160 French Wikipedia
+  lead sections (2 400 characters each, 690 053 characters in total), interleaved.
+  Bilingual on purpose: an English-only text would protect the weights English needs and
+  bias part B. Built twice from the API with the same SHA-256 (`61f8e00a…`), pinned in
+  `results/calibration_manifest.json`.
+- **Quantization runs on the Pi** (16 GB). My PC has 7.3 GB, too little for the 4B and 8B.
+  The importance matrix is computed on Q8_0 for every size, since BF16 8B does not fit.
+  The same imatrix is passed to every level, K-quants included.
+- **Integration test model:** SmolLM2-135M-Instruct Q4_0 (Apache 2.0) instead of
+  stories260K, whose 128-token context cannot hold a prompt. It also covers the chat
+  template path. The test found a real bug (a limited run resumed on the wrong items).

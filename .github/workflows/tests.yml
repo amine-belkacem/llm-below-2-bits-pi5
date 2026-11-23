@@ -34,6 +34,41 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python scripts/prepare_data.py --check
 
+  integration:
+    # The harness against a real llama-server: official release binaries of the pinned
+    # tag and a 92 MB chat model, both checked by SHA-256 before use.
+    runs-on: ubuntu-24.04
+    env:
+      LLAMA_TAG: b12387
+      LLAMA_SHA256: 9c58ebcd5a704e879cfadf2bbcb1fb1ec8ad4a5bec761fc58b3515864dd5e37a
+      MODEL_URL: https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf
+      MODEL_SHA256: bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/ci-cache
+          key: llama-${{ env.LLAMA_TAG }}-${{ env.MODEL_SHA256 }}
+      - name: Fetch llama.cpp release and test model
+        run: |
+          mkdir -p ~/ci-cache && cd ~/ci-cache
+          archive="llama-$LLAMA_TAG-bin-ubuntu-x64.tar.gz"
+          [ -f "$archive" ] || curl -sfL -o "$archive" \
+            "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_TAG/$archive"
+          echo "$LLAMA_SHA256  $archive" | sha256sum -c -
+          tar xzf "$archive"
+          [ -f model.gguf ] || curl -sfL -o model.gguf "$MODEL_URL"
+          echo "$MODEL_SHA256  model.gguf" | sha256sum -c -
+          echo "LLAMA_SERVER=$HOME/ci-cache/llama-$LLAMA_TAG/llama-server" >> "$GITHUB_ENV"
+          echo "TEST_MODEL=$HOME/ci-cache/model.gguf" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$HOME/ci-cache/llama-$LLAMA_TAG" >> "$GITHUB_ENV"
+      - run: pip install -r requirements-dev.txt && pip install -e . --no-deps
+      - run: python scripts/prepare_data.py
+      - run: python -m pytest -v tests/test_integration.py
+
   shell:
     runs-on: ubuntu-24.04
     steps:
